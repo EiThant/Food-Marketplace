@@ -1,6 +1,7 @@
 # Traceability: i* → BPMN → Camunda implementation
 
 Group 32 · Bristol Regional Food Network · Sprint 3
+
 Owner: Cem Basogul
 
 This document continues Ei's Sprint 2 review, [Sprint 2 Model Traceability](../Sprint2_Model_Traceability_Ei.docx). That review traced requirements R1–R9 from the i* models to the strategic and operational BPMN. This document keeps the same requirement IDs and adds the last link in the chain: **how each requirement is implemented and tested in Camunda**. It also adds four requirements (R10–R13) from the i* models that the Sprint 2 review did not cover.
@@ -12,7 +13,7 @@ This document continues Ei's Sprint 2 review, [Sprint 2 Model Traceability](../S
 - Functionality B: `inventory-seasonal-availability-final.bpmn` (Arda)
 - Variables and deployment: Ei's Sprint 3 documentation
 
-> **Draft status:** element names, IDs and job types are taken from the repo as of 29 Nov 2026. The "Worker" and "Test" columns will be completed when Rena's and Arda's job workers and Bertun's test cases are in the repo.
+> **Draft status:** element names, IDs and job types are taken from the repo as of 30 Nov 2026. The "Worker" and "Test" columns will be completed when Rena's and Arda's job workers and Bertun's test cases are in the repo.
 
 ---
 
@@ -27,9 +28,9 @@ This document continues Ei's Sprint 2 review, [Sprint 2 Model Traceability](../S
 | R5 Publish validated listing | SD: Product published | Publish product on marketplace | A: Save validated product → Publish product listing → Notify producer of publication | Jobs `save-validated-product`, `publish-product-listing`, `notify-producer-publication` | Rena | TBC |
 | R6 Update stock and season | SR: Update stock quantity, Set seasonal availability period, Record stock and season updates · SD: Timely stock updates, Seasonal availability period | Update stock and seasonal availability | B: Update stock and season dates → Check quantity → Check season dates → Save new stock and season; correction loops | User task, form `stock-update-form`; scripts `=quantity >= 0`, `=date(availableUntil) > date(availableFrom)`; job `save-stock` | Arda | `functionality-b-available-test.png` |
 | R7 Hide zero-stock product | SR: Hide product when stock reaches zero → makes Accurate availability for customers · SD: Accurate product availability | Set product as unavailable | B: Stock above zero? → Mark product unavailable → Notify producer | Condition `=quantity <= 0`; script `productAvailable = false`; job `notify-producer` | Arda | `functionality-b-unavailable-test.png` |
-| R8 Enforce seasonal availability | SR: Close listing at season end | Inside the update task (no separate decision) | B: Daily season check → Find products out of season → Within season? | Timer start `R/P1D`; job `find-out-of-season`; date condition on `availableFrom` / `availableUntil` | Arda | TBC |
+| R8 Enforce seasonal availability | SR: Close listing at season end | Inside the update task (no separate decision) | B: Within season? after each stock change; Daily season check → Find products out of season → Mark product unavailable → Notify producer | Date condition on `availableFrom` / `availableUntil`; timer start `R/P1D`; job `find-out-of-season` | Arda | TBC |
 | R9 Handle certification outage | SR: Hold listing until service is back → helps Listing continuity during outages · SD: Verification service availability | No explicit outage path | A: Verification timeout (boundary timer on Receive certification result) → Record verification timeout → Retry allowed? → Choose how to proceed → Save listing as pending | Timer `PT10S`; script `retryCount + 1`; condition `=retryCount < 3`; form `choose-how-to-proceed-0ak9hkg`; job `save-listing-pending` | Rena | TBC |
-| **R10** Prevent overselling | SD: Overselling prevented | – | B: Customer order confirmed (message start) → Load product details → Reduce stock quantity → Stock above zero? | Message `customer-order-confirmed`; jobs `load-product`, `reduce-stock` | Arda | TBC |
+| **R10** Prevent overselling | SD: Overselling prevented | – | B: Customer order confirmed (message start) → Reduce stock quantity → Load product details → Stock above zero? | Message `customer-order-confirmed`; jobs `load-product`, `reduce-stock` | Arda | TBC |
 | **R11** Return restocked product to sale | SR: Restocked product back on sale → Re-activate automatically if in season (helps Fast return to sale) | End "Product listed and available" | B: Stock above zero? (yes) → Within season? (yes) → Mark product available | Condition `=quantity > 0` + in-season check; script `productAvailable = true` | – | `functionality-b-available-test.png` |
 | **R12** Accurate allergen information | SD: Accurate allergen information (Customer → Producer) | – | A: Check food information → Food information acceptable? → Correct food information | Job `check-food-information`; form field `allergens` | Rena | TBC |
 | **R13** List without organic claim | SR (Producer): List without organic claim (helps Low admin burden) | – | A: Choose how to proceed → Publish as non-organic? → Remove organic claim | Condition `=publishChoice = "nonOrganic"`; job `remove-organic-claim` | Rena | TBC |
@@ -54,7 +55,8 @@ The i* models describe the whole marketplace (Use Cases 1–3). These elements g
 
 1. **Variable names differ between A and B.** A uses `availabilityStart`, `availabilityEnd`, `organicClaimed`; B and the shared forms README use `availableFrom`, `availableUntil`, `isOrganic`. To be settled in Ei's variable documentation.
 2. **Correlation key `productId`** for "Receive certification result" (R3) is not set by any form in A. A job worker needs to set it, or the result message will not correlate.
-3. **Job workers:** none are in the repo yet. Every job type above needs a worker (Rena for A, Arda for B) before end-to-end tests can pass.
+3. **Retry counter `retryCount`** (R9) is not set before the first timeout in A. *Record verification timeout* runs `retryCount + 1` with no starting value, so the first timeout would end in an incident. It must be set to 0 before the first certification request.
+4. **Job workers:** none are in the repo yet. Every job type above needs a worker (Rena for A, Arda for B) before end-to-end tests can pass.
 
 ---
 
