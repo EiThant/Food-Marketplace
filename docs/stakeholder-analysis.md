@@ -12,7 +12,7 @@ This updates the Sprint 1 [Stakeholder Analysis](../Stakeholder%20Analysis.docx)
 
 | Stakeholder | i* actor (type) | Role in Use Case 1 | Main interests | BPMN lane / pool |
 |---|---|---|---|---|
-| **Producer** | Producer (Actor) | Adds products, updates stock and sets seasonal availability. Technical skills vary, so tasks must be quick and simple. | Products published quickly; low admin burden; fair and transparent commission; fair handling of complaints | Producer lane in A and B |
+| **Producer** | Producer (Actor) | Adds products, updates stock and sets seasonal availability. Technical skills vary, so tasks must be quick and simple. | Products published quickly; low admin burden; fair and transparent commission; fair handling of quality incidents | Producer lane in A and B |
 | **Customer** | Customer (Actor) | Sees published products and whether they are available. Segments from the case study: young professionals and families, community groups (schools, care homes, voluntary groups), independent restaurants and cafés. | Accurate availability; accurate allergen information; trustworthy organic claims; personal data protected | Customer pool in B (receives availability updates) |
 | **Marketplace Platform** | Marketplace Platform (Agent) | The software. Validates product details, requests certification checks, publishes valid listings and keeps availability up to date. | Trustworthy listings; accurate availability; listings that keep working when an external service is down | Marketplace Platform lane in A and B |
 | **Certification Verification Service** | Certification Verification Service (Agent) | External or simulated service that checks organic claims. It may not always be available. | Complete certification details from the platform | External Certification Service pool in A |
@@ -33,10 +33,10 @@ This updates the Sprint 1 [Stakeholder Analysis](../Stakeholder%20Analysis.docx)
 The i* models describe the whole marketplace (Use Cases 1–3), so they include three actors beyond the five stakeholders above:
 
 - **BRFN (Marketplace Operator), Actor:** the business that runs the marketplace and takes the 5% commission. Kept separate from the Marketplace Platform (the software) to show the socio-technical split. The Administrator role participates in BRFN.
-- **Payment Service, Agent:** handles customer payments in Use Case 2. Payment details go directly from the Customer to this service, so the platform never holds card data.
+- **Payment Service, Agent:** handles customer payments in Use Case 2. Payment details go directly from the Customer to this service, so card data does not need to pass through the platform.
 - **Notification Service, Agent:** sends food-safety alerts to customers in Use Case 3.
 
-These three are outside our two functionalities, so they do not appear in the operational BPMN, except for the Order Management pool (Use Case 2) that sends stock updates to Functionality B.
+These three are outside our two functionalities, so they do not appear in the operational BPMN. The only other part of the marketplace shown there is the Order Management pool (Use Case 2), which sends order confirmations to Functionality B.
 
 ## 4. Links to other artefacts
 
