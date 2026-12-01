@@ -1,8 +1,31 @@
-
 import time
 import requests
+import sys
+import os
+import sqlite3
+
 from datetime import date
+from pathlib import Path
 from camunda_connection import get_base_url, get_headers
+
+
+# ==========================================
+# SHARED DATABASE CONNECTION
+# ==========================================
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+DATABASE_MODULE_PATH = (
+    PROJECT_ROOT / "workers" / "functionality_b"
+)
+
+sys.path.insert(0, str(DATABASE_MODULE_PATH))
+
+os.environ["PRODUCT_DB_PATH"] = str(
+    PROJECT_ROOT / "workers" / "products.db"
+)
+
+import inventory_db as db
 
 
 # ==========================================
@@ -147,6 +170,186 @@ def check_food_information(variables):
 
 
 # ==========================================
+# JOB 5: SAVE VALIDATED PRODUCT
+# ==========================================
+
+def save_validated_product(variables, process_instance_key):
+
+    if not process_instance_key:
+        raise ValueError("Missing Camunda process instance key.")
+
+    # Stable ID prevents duplicate products during job retries
+    product_id = f"P-{process_instance_key}"
+
+    organic_claimed = variables.get("organicClaimed") is True
+
+    product = db.create_product(
+        product_id=product_id,
+
+        name=variables["productName"],
+
+        description=variables.get(
+            "productDescription",
+            variables.get("description")
+        ),
+
+        category=variables["category"],
+
+        price=float(variables["price"]),
+
+        unit=variables.get("unit"),
+
+        farmOrigin=variables["farmOrigin"],
+
+        allergens=variables["allergens"],
+
+        harvestDate=variables.get("harvestDate") or None,
+
+        bestBefore=variables.get("bestBeforeDate") or None,
+
+        isOrganic=organic_claimed,
+
+        certificationNumber=(
+            variables.get("organicCertificateNumber")
+            if organic_claimed
+            else None
+        ),
+
+        certificationValid=(
+            variables.get("certificationValid")
+            if organic_claimed
+            else None
+        ),
+
+        status="pending",
+
+        quantity=int(float(variables["quantity"])),
+
+        availableFrom=variables["availabilityStart"],
+
+        availableUntil=variables["availabilityEnd"]
+    )
+
+    if product is None:
+        raise RuntimeError("Product was not saved to the database.")
+
+    print("\nProduct saved to SQLite database.")
+    print("Product ID:", product_id)
+    print("Product name:", product["name"])
+    print("Product status:", product["status"])
+    print("Database path:", db.DB_PATH)
+
+    return {
+        "productId": product_id,
+        "productSaved": True
+    }
+
+
+# ==========================================
+# JOB 6: PUBLISH PRODUCT LISTING
+# ==========================================
+
+def publish_product_listing(variables):
+
+    product_id = variables.get("productId")
+
+    if not product_id:
+        raise ValueError("Missing product ID.")
+
+    existing_product = db.get_product(product_id)
+
+    if existing_product is None:
+        raise ValueError(
+            f"Product '{product_id}' not found in the database."
+        )
+
+    product = db.set_status(product_id, "published")
+
+    if product is None or product["status"] != "published":
+        raise RuntimeError("Product publication failed.")
+
+    print("\nProduct listing published successfully.")
+    print("Product ID:", product_id)
+    print("Product name:", product["name"])
+    print("Product status:", product["status"])
+    print("Database path:", db.DB_PATH)
+
+    return {
+        "productId": product_id,
+        "productPublished": True,
+        "productStatus": "published"
+    }
+
+
+# ==========================================
+# JOB 7: NOTIFY PRODUCER OF PUBLICATION
+# ==========================================
+
+def notify_producer_publication(variables):
+
+    product_id = variables.get("productId")
+
+    if not product_id:
+        raise ValueError("Missing product ID.")
+
+    # Retrieve the published product
+    product = db.get_product(product_id)
+
+    if product is None:
+        raise ValueError(
+            f"Product '{product_id}' not found in the database."
+        )
+
+    # Ensure the product has actually been published
+    if product["status"] != "published":
+        raise ValueError(
+            "Cannot notify producer before product publication."
+        )
+
+    message = (
+        f"Your product '{product['name']}' has been "
+        "successfully published on the Bristol Regional "
+        "Food Network marketplace."
+    )
+
+    # Store the notification only once.
+    # An atomic database operation prevents duplicates
+    # if Camunda retries the same publication job.
+    with db.connect() as conn:
+
+        conn.execute(
+            """
+            INSERT INTO notifications (productId, message)
+            SELECT ?, ?
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM notifications
+                WHERE productId = ?
+                AND message = ?
+            )
+            """,
+            (
+                product_id,
+                message,
+                product_id,
+                message
+            )
+        )
+
+    print("\nPublication notification recorded successfully.")
+    print("Product ID:", product_id)
+    print("Product name:", product["name"])
+    print("Notification:", message)
+    print("Database path:", db.DB_PATH)
+
+    return {
+        "productId": product_id,
+        "notificationRecorded": True,
+        "notificationMessage": message
+    }
+
+
+# ==========================================
 # REGISTER JOB HANDLERS
 # ==========================================
 
@@ -161,7 +364,16 @@ JOB_HANDLERS = {
         validate_availability_dates,
 
     "brfn-group32-check-food-information":
-        check_food_information
+        check_food_information,
+
+    "brfn-group32-save-validated-product":
+        save_validated_product,
+
+    "brfn-group32-publish-product-listing":
+        publish_product_listing,
+
+    "brfn-group32-notify-producer-publication":
+        notify_producer_publication
 }
 
 
@@ -202,9 +414,7 @@ def complete_job(job_key, variables):
     response = requests.post(
         url,
         headers=get_headers(),
-        json={
-            "variables": variables
-        },
+        json={"variables": variables},
         timeout=30
     )
 
@@ -214,12 +424,43 @@ def complete_job(job_key, variables):
 
 
 # ==========================================
+# REPORT FAILED JOBS
+# ==========================================
+
+def fail_job(job, error):
+    job_key = job["jobKey"]
+
+    url = f"{get_base_url()}/jobs/{job_key}/failure"
+
+    retries = max(0, int(job.get("retries", 1)) - 1)
+
+    response = requests.post(
+        url,
+        headers=get_headers(),
+        json={
+            "retries": retries,
+            "errorMessage": str(error),
+            "retryBackOff": 5000
+        },
+        timeout=30
+    )
+
+    response.raise_for_status()
+
+    print(f"Job {job_key} failed.")
+    print("Remaining retries:", retries)
+    print("Error:", error)
+
+
+# ==========================================
 # MAIN WORKER LOOP
 # ==========================================
 
 def run_worker():
     print("Product Listing Worker A started...")
-    print("Listening for the following job types:")
+    print("Shared database:", db.DB_PATH)
+
+    print("\nListening for the following job types:")
 
     for job_type in JOB_HANDLERS:
         print(f"- {job_type}")
@@ -237,11 +478,30 @@ def run_worker():
                     print(f"\nProcessing job: {job_key}")
                     print(f"Job type: {job_type}")
 
-                    result = handler(variables)
+                    try:
+                        if job_type == "brfn-group32-save-validated-product":
+                            result = handler(
+                                variables,
+                                job.get("processInstanceKey")
+                            )
+                        else:
+                            result = handler(variables)
+
+                    except (
+                        sqlite3.Error,
+                        ValueError,
+                        TypeError,
+                        KeyError,
+                        OverflowError,
+                        RuntimeError
+                    ) as error:
+
+                        fail_job(job, error)
+                        continue
 
                     complete_job(job_key, result)
 
-                    print("Validation result:", result)
+                    print("Job result:", result)
 
             time.sleep(2)
 
