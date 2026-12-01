@@ -350,6 +350,75 @@ def notify_producer_publication(variables):
 
 
 # ==========================================
+# JOBS 8–10: ORGANIC CERTIFICATION
+# ==========================================
+
+REQUEST_MESSAGE = "BRFNGroup32CertificationVerificationRequested"
+RESULT_MESSAGE = "BRFNGroup32CertificationResultReceived"
+
+# Fictional registry for coursework demonstration only.
+CERTIFICATION_REGISTRY = {
+    "ORG-001": "valid",
+    "ORG-002": "valid",
+    "ORG-003": "expired",
+}
+
+
+def publish_message(name, correlation_key, message_id, variables):
+    response = requests.post(
+        f"{get_base_url()}/messages/publication",
+        headers=get_headers(),
+        json={
+            "name": name,
+            "correlationKey": correlation_key,
+            "messageId": message_id,
+            "timeToLive": 300000,
+            "variables": variables,
+        },
+        timeout=30,
+    )
+    response.raise_for_status()
+
+
+def request_certification_verification(variables, job):
+    product_id = f"P-{job['processInstanceKey']}"
+    request_id = f"V-{job['jobKey']}"
+    certificate = variables.get("organicCertificateNumber")
+    if not isinstance(certificate, str) or not certificate.strip():
+        raise ValueError("Missing organic certificate number.")
+    payload = {
+        "productId": product_id,
+        "verificationRequestId": request_id,
+        "organicCertificateNumber": certificate.strip(),
+    }
+    publish_message(REQUEST_MESSAGE, request_id, request_id + "-request", payload)
+    print("Certification request published:", request_id)
+    return {"productId": product_id, "verificationRequestId": request_id,
+            "certificationValid": None}
+
+
+def check_certification_record(variables):
+    certificate = variables["organicCertificateNumber"].strip().upper()
+    status = CERTIFICATION_REGISTRY.get(certificate, "not found")
+    print("Certificate:", certificate, "Status:", status)
+    return {"certificationValid": status == "valid",
+            "certificationReason": status}
+
+
+def return_certification_result(variables):
+    request_id = variables["verificationRequestId"]
+    valid = variables["certificationValid"]
+    if not isinstance(valid, bool):
+        raise ValueError("Certification result must be boolean.")
+    publish_message(RESULT_MESSAGE, request_id, request_id + "-result", {
+        "certificationValid": valid,
+        "certificationReason": variables["certificationReason"],
+    })
+    print("Certification result published:", request_id, valid)
+    return {"certificationResultSent": True}
+
+
+# ==========================================
 # REGISTER JOB HANDLERS
 # ==========================================
 
@@ -373,7 +442,14 @@ JOB_HANDLERS = {
         publish_product_listing,
 
     "brfn-group32-notify-producer-publication":
-        notify_producer_publication
+        notify_producer_publication,
+
+    "brfn-group32-request-certification-verification":
+        request_certification_verification,
+    "brfn-group32-check-certification-record":
+        check_certification_record,
+    "brfn-group32-return-certification-result":
+        return_certification_result
 }
 
 
@@ -484,6 +560,8 @@ def run_worker():
                                 variables,
                                 job.get("processInstanceKey")
                             )
+                        elif job_type == "brfn-group32-request-certification-verification":
+                            result = handler(variables, job)
                         else:
                             result = handler(variables)
 
