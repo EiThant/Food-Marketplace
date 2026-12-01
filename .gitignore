@@ -1,0 +1,4 @@
+.env
+products.db
+__pycache__/
+venv/
