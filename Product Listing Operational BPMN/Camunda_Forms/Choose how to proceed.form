@@ -1,1 +1,45 @@
-{"executionPlatform":"Camunda Cloud","executionPlatformVersion":"8.10.0","exporter":{"name":"Camunda Web Modeler","version":"1921008"},"schemaVersion":19,"id":"choose-how-to-proceed-0ak9hkg","components":[{"label":"How would you like to proceed?","values":[{"label":"Publish as non-organic","value":"nonOrganic"},{"label":"Keep listing pending","value":"pending"}],"type":"radio","layout":{"row":"Row_0g4ybpf","columns":null},"id":"Field_0pbafkg","key":"publishChoice","validate":{"required":true}}],"type":"default"}
+{
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Web Modeler",
+    "version": "5c6bc82"
+  },
+  "schemaVersion": 19,
+  "id": "choose-how-to-proceed-0ak9hkg",
+  "components": [
+    {
+      "text": "**We could not verify your certificate after 3 attempts.** You can publish without the organic label, or keep the listing pending until it is verified.",
+      "type": "text",
+      "layout": {
+        "row": "Row_0kfhoft",
+        "columns": null
+      },
+      "id": "Field_1exoucf"
+    },
+    {
+      "label": "How would you like to proceed?",
+      "values": [
+        {
+          "label": "Publish as non-organic",
+          "value": "nonOrganic"
+        },
+        {
+          "label": "Keep listing pending",
+          "value": "pending"
+        }
+      ],
+      "type": "radio",
+      "layout": {
+        "row": "Row_0g4ybpf",
+        "columns": null
+      },
+      "id": "Field_0pbafkg",
+      "key": "publishChoice",
+      "validate": {
+        "required": true
+      }
+    }
+  ],
+  "type": "default"
+}

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="1921008" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="56f6a88" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.9.0">
   <bpmn:collaboration id="Collaboration_0bk7l9z">
     <bpmn:participant id="Participant_0smj5x0" name="Product Listing and Validation Process" processRef="Process_1yxemn7" />
     <bpmn:participant id="Participant_095qynp" name="External Certification Service" processRef="Process_1lbfd9e" />
@@ -55,6 +55,7 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="Form_0vf8bor" />
+        <zeebe:assignmentDefinition candidateGroups="producers" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0lcy57p</bpmn:incoming>
       <bpmn:outgoing>Flow_0lbjrs3</bpmn:outgoing>
@@ -63,6 +64,7 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="Form_0vf8bor" />
+        <zeebe:assignmentDefinition candidateGroups="producers" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_022swro</bpmn:incoming>
       <bpmn:outgoing>Flow_0nmptwx</bpmn:outgoing>
@@ -71,6 +73,7 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="Form_0vf8bor" />
+        <zeebe:assignmentDefinition candidateGroups="producers" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1t3bn38</bpmn:incoming>
       <bpmn:outgoing>Flow_1by5ta5</bpmn:outgoing>
@@ -79,6 +82,7 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="Form_1y26k46" />
+        <zeebe:assignmentDefinition candidateGroups="producers" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_03pbp49</bpmn:incoming>
       <bpmn:outgoing>Flow_1w5ci13</bpmn:outgoing>
@@ -97,6 +101,7 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="Form_0vf8bor" />
+        <zeebe:assignmentDefinition candidateGroups="producers" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0frb55l</bpmn:incoming>
       <bpmn:outgoing>Flow_0h88gba</bpmn:outgoing>
@@ -106,14 +111,14 @@
     </bpmn:startEvent>
     <bpmn:serviceTask id="Activity_0cddbha" name="Check mandatory fields">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="check-mandatory-fields" retries="3" />
+        <zeebe:taskDefinition type="brfn-group32-check-mandatory-fields" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_18lpx54</bpmn:incoming>
       <bpmn:outgoing>Flow_0vhe8mn</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:serviceTask id="Activity_151iecj" name="Validate price and quantity">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="validate-price-quantity" />
+        <zeebe:taskDefinition type="brfn-group32-validate-price-quantity" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1utvap9</bpmn:incoming>
       <bpmn:outgoing>Flow_0aa8ynx</bpmn:outgoing>
@@ -132,6 +137,7 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="Form_0vf8bor" />
+        <zeebe:assignmentDefinition candidateGroups="producers" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1hkwjhh</bpmn:incoming>
       <bpmn:outgoing>Flow_05jut9a</bpmn:outgoing>
@@ -148,14 +154,14 @@
     </bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Activity_0jngu1b" name="Check food information">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="check-food-information" />
+        <zeebe:taskDefinition type="brfn-group32-check-food-information" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_07jqd7p</bpmn:incoming>
       <bpmn:outgoing>Flow_053fzw9</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:serviceTask id="Activity_15ehu9u" name="Validate availability dates">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="validate-availability-dates" />
+        <zeebe:taskDefinition type="brfn-group32-validate-availability-dates" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1i4uzcd</bpmn:incoming>
       <bpmn:outgoing>Flow_0of8dtf</bpmn:outgoing>
@@ -172,7 +178,7 @@
     </bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Activity_1npjwjt" name="Publish product listing">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="publish-product-listing" />
+        <zeebe:taskDefinition type="brfn-group32-publish-product-listing" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_18ogqm6</bpmn:incoming>
       <bpmn:outgoing>Flow_10li3hc</bpmn:outgoing>
@@ -188,7 +194,7 @@
     </bpmn:receiveTask>
     <bpmn:sendTask id="Activity_0n3u5ik" name="Request certification verification">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="request-certification-verification" retries="3" />
+        <zeebe:taskDefinition type="brfn-group32-request-certification-verification" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0gesksz</bpmn:incoming>
       <bpmn:outgoing>Flow_0p9b5u2</bpmn:outgoing>
@@ -200,7 +206,7 @@
     </bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Activity_0its0r2" name="Save validated product">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="save-validated-product" />
+        <zeebe:taskDefinition type="brfn-group32-save-validated-product" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0mu0o32</bpmn:incoming>
       <bpmn:outgoing>Flow_18ogqm6</bpmn:outgoing>
@@ -230,6 +236,7 @@
       <bpmn:extensionElements>
         <zeebe:userTask />
         <zeebe:formDefinition formId="choose-how-to-proceed-0ak9hkg" />
+        <zeebe:assignmentDefinition candidateGroups="producers" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0nw72ej</bpmn:incoming>
       <bpmn:outgoing>Flow_1wtdhu1</bpmn:outgoing>
@@ -239,7 +246,7 @@
     </bpmn:endEvent>
     <bpmn:serviceTask id="Activity_0f4z9jk" name="Notify producer of publication">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="notify-producer-publication" />
+        <zeebe:taskDefinition type="brfn-group32-notify-producer-publication" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_10li3hc</bpmn:incoming>
       <bpmn:outgoing>Flow_116vn6l</bpmn:outgoing>
@@ -251,14 +258,14 @@
     </bpmn:exclusiveGateway>
     <bpmn:serviceTask id="Activity_046os4m" name="Remove organic claim">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="remove-organic-claim" />
+        <zeebe:taskDefinition type="brfn-group32-remove-organic-claim" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_0t34bax</bpmn:incoming>
       <bpmn:outgoing>Flow_01i7rnb</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:serviceTask id="Activity_0jvyh3e" name="Save listing as pending">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="save-listing-pending" />
+        <zeebe:taskDefinition type="brfn-group32-save-listing-pending" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_14yygzs</bpmn:incoming>
       <bpmn:outgoing>Flow_085y6yw</bpmn:outgoing>
@@ -350,24 +357,27 @@
     <bpmn:sequenceFlow id="Flow_085y6yw" sourceRef="Activity_0jvyh3e" targetRef="Event_0zosp0e" />
     <bpmn:scriptTask id="Activity_012b1jy" name="Record verification timeout">
       <bpmn:extensionElements>
-        <zeebe:script expression="=retryCount + 1" resultVariable="retryCount" />
+        <zeebe:script expression="=if retryCount = null then 1 else retryCount + 1" resultVariable="retryCount" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_05z5j4l</bpmn:incoming>
       <bpmn:outgoing>Flow_0c3t6q2</bpmn:outgoing>
     </bpmn:scriptTask>
   </bpmn:process>
-  <bpmn:process id="Process_1lbfd9e" isExecutable="false">
+  <bpmn:process id="Process_1lbfd9e" name="BRFN Group 32 - External Certification Service" isExecutable="true">
     <bpmn:startEvent id="Event_0hh0avd" name="Verification request received">
       <bpmn:outgoing>Flow_1eujwd8</bpmn:outgoing>
       <bpmn:messageEventDefinition id="MessageEventDefinition_0z4o9q4" messageRef="Message_13j49u5" />
     </bpmn:startEvent>
     <bpmn:serviceTask id="Activity_153t8qo" name="Check certification record">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="brfn-group32-check-certification-record" retries="3" />
+      </bpmn:extensionElements>
       <bpmn:incoming>Flow_1eujwd8</bpmn:incoming>
       <bpmn:outgoing>Flow_1kmev2v</bpmn:outgoing>
     </bpmn:serviceTask>
     <bpmn:sendTask id="Activity_0vq3xls" name="Return certification result">
       <bpmn:extensionElements>
-        <zeebe:taskDefinition type="return-certification-result" retries="3" />
+        <zeebe:taskDefinition type="brfn-group32-return-certification-result" retries="3" />
       </bpmn:extensionElements>
       <bpmn:incoming>Flow_1kmev2v</bpmn:incoming>
       <bpmn:outgoing>Flow_0o3wefx</bpmn:outgoing>
@@ -379,12 +389,12 @@
     <bpmn:sequenceFlow id="Flow_1kmev2v" sourceRef="Activity_153t8qo" targetRef="Activity_0vq3xls" />
     <bpmn:sequenceFlow id="Flow_0o3wefx" sourceRef="Activity_0vq3xls" targetRef="Event_0mm93uu" />
   </bpmn:process>
-  <bpmn:message id="Message_1dk8fb8" name="CertificationResultReceived">
+  <bpmn:message id="Message_1dk8fb8" name="BRFNGroup32CertificationResultReceived">
     <bpmn:extensionElements>
-      <zeebe:subscription correlationKey="=productId" />
+      <zeebe:subscription correlationKey="=verificationRequestId" />
     </bpmn:extensionElements>
   </bpmn:message>
-  <bpmn:message id="Message_13j49u5" name="CertificationVerificationRequested" />
+  <bpmn:message id="Message_13j49u5" name="BRFNGroup32CertificationVerificationRequested" />
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0bk7l9z">
       <bpmndi:BPMNShape id="Participant_0smj5x0_di" bpmnElement="Participant_0smj5x0" isHorizontal="true">
