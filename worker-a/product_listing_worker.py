@@ -379,22 +379,55 @@ def publish_message(name, correlation_key, message_id, variables):
     )
     response.raise_for_status()
 
-
 def request_certification_verification(variables, job):
     product_id = f"P-{job['processInstanceKey']}"
     request_id = f"V-{job['jobKey']}"
+
     certificate = variables.get("organicCertificateNumber")
+
     if not isinstance(certificate, str) or not certificate.strip():
         raise ValueError("Missing organic certificate number.")
+
+    certificate = certificate.strip()
+
+    # Controlled timeout simulation for testing only.
+    if (
+        os.getenv("BRFN_TIMEOUT_TEST") == "1"
+        and certificate.upper() == "ORG-TIMEOUT"
+    ):
+        print("\n[TEST] Simulating certification service timeout.")
+        print("Product ID:", product_id)
+        print("Verification request ID:", request_id)
+        print("Current retry count:", variables.get("retryCount") or 0)
+
+        return {
+            "productId": product_id,
+            "verificationRequestId": request_id,
+            "certificationValid": None,
+        }
+
+    # Normal certification verification.
     payload = {
         "productId": product_id,
         "verificationRequestId": request_id,
-        "organicCertificateNumber": certificate.strip(),
+        "organicCertificateNumber": certificate,
     }
-    publish_message(REQUEST_MESSAGE, request_id, request_id + "-request", payload)
+
+    publish_message(
+        REQUEST_MESSAGE,
+        request_id,
+        request_id + "-request",
+        payload
+    )
+
     print("Certification request published:", request_id)
-    return {"productId": product_id, "verificationRequestId": request_id,
-            "certificationValid": None}
+
+    return {
+        "productId": product_id,
+        "verificationRequestId": request_id,
+        "certificationValid": None,
+    }
+
 
 
 def check_certification_record(variables):
@@ -417,6 +450,55 @@ def return_certification_result(variables):
     print("Certification result published:", request_id, valid)
     return {"certificationResultSent": True}
 
+# ==========================================
+# TASK 12: SAVE LISTING AS PENDING
+# ==========================================
+
+def save_listing_pending(variables, process_instance_key):
+
+    result = save_validated_product(
+        variables,
+        process_instance_key
+    )
+
+    product_id = result["productId"]
+    product = db.get_product(product_id)
+
+    if product is None or product["status"] != "pending":
+        raise RuntimeError("Failed to save pending listing.")
+
+    print("\nListing saved as pending verification.")
+    print("Product ID:", product_id)
+    print("Product name:", product["name"])
+    print("Product status:", product["status"])
+    print("Database path:", db.DB_PATH)
+
+    return {
+        "productId": product_id,
+        "productSaved": True,
+        "productPublished": False,
+        "productStatus": "pending",
+        "pendingVerification": True
+    }
+
+def remove_organic_claim(variables):
+    print("\nRemoving organic claim.")
+    print("Product name:", variables.get("productName"))
+    print("Previous certificate:",
+          variables.get("organicCertificateNumber"))
+    print("Organic claim removed successfully.")
+    print("Product will be published as non-organic.")
+
+    return {
+        "organicClaimed": False,
+        "organicCertificateNumber": None,
+        "certificationValid": None,
+        "certificationReason": None,
+        "certificationBody": None,
+        "certificateExpiryDate": None,
+        "pendingVerification": False,
+        "organicClaimRemoved": True
+    }
 
 # ==========================================
 # REGISTER JOB HANDLERS
@@ -446,10 +528,18 @@ JOB_HANDLERS = {
 
     "brfn-group32-request-certification-verification":
         request_certification_verification,
+
     "brfn-group32-check-certification-record":
         check_certification_record,
+
     "brfn-group32-return-certification-result":
-        return_certification_result
+        return_certification_result,
+
+    "brfn-group32-save-listing-pending":
+        save_listing_pending,
+
+    "brfn-group32-remove-organic-claim":
+        remove_organic_claim
 }
 
 
@@ -555,7 +645,10 @@ def run_worker():
                     print(f"Job type: {job_type}")
 
                     try:
-                        if job_type == "brfn-group32-save-validated-product":
+                        if job_type in (
+                            "brfn-group32-save-validated-product",
+                            "brfn-group32-save-listing-pending"
+                        ):
                             result = handler(
                                 variables,
                                 job.get("processInstanceKey")
