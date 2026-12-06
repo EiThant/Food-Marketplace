@@ -62,6 +62,7 @@ The i* models describe the whole marketplace (Use Cases 1–3). These elements g
 3. **Concurrent orders.** `reduce_stock` in `inventory_db.py` never lets stock go below 0, but it reads the quantity before it opens its write transaction, so two orders at the same moment could both take the last item. The integration README lists concurrent stock updates as further work.
 4. **Product ID across A and B.** Worker A creates `productId` as `P-<process instance key>`, and Worker B falls back to `demo-product` when no `productId` is passed in. The local test `integration/test_workers.py` passes the same ID through both workers, but passing it between the two live Camunda processes still needs to be checked, as the integration README says.
 5. **Test results.** `test-cases.md` lists 14 cases, none marked as run yet.
+6. **Default flows.** None of the decision gateways in A or B has a default flow, so if a variable is missing, the instance stops with an incident instead of taking a fallback path. Adding default flows is recorded here as a future improvement.
 
 **Resolved since 30 Nov 2026:**
 - **Retry counter:** *Record verification timeout* now runs `if retryCount = null then 1 else retryCount + 1`, so the first timeout no longer fails.
