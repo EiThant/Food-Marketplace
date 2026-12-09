@@ -1,8 +1,15 @@
 # Food-Marketplace
 Bristol Regional Food Network – UWE Group Project
 
-## Project board
-Sprint tracking: [Food Marketplace – Sprint 2](https://github.com/users/bertunalpaydin/projects/1)
+## Project management and testing
+
+**Responsible member:** Bertun
+
+- Project board: [Food Marketplace – project board](https://github.com/users/bertunalpaydin/projects/1)
+- Meeting notes: [meeting-notes](meeting-notes/)
+- Camunda Forms and producer user tasks: [forms/README.md](forms/README.md)
+- Sprint 3 end-to-end test cases and results: [test-cases.md](test-cases.md)
+
 ## Sprint 2 – Model Traceability
 
 **Responsible member:** Ei
