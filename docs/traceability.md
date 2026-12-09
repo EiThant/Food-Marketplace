@@ -75,4 +75,4 @@ The i* models describe the whole marketplace (Use Cases 1–3). These elements g
 
 ---
 
-AI use: Claude helped me draft the first version of this table. I then checked it against our repo files and the i* models.
+AI use: AI helped draft this; I checked it.
