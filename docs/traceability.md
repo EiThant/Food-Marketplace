@@ -73,6 +73,35 @@ The i* models describe the whole marketplace (Use Cases 1–3). These elements g
 - **Old A process file:** the Sprint 2 version of A (`Product_Listing_Operatiojnal.bpmn`) was removed on 7 Dec 2026 (commit `87a79db`).
 - **Credentials:** `.env` and `products.db` are git-ignored, and only `.env.example` with placeholder credentials is committed.
 
+## 5. Readiness for Task 2
+
+The brief treats Task 1 and Task 2 as stages of one project (i* SD/SR → strategic BPMN → operational BPMN → Camunda process automation → final enterprise software product), so the Task 1 components have to be carried into the Task 2 product. This section lists what can be reused, where the other two use cases connect to it, and what should change first.
+
+### 5.1 Components that Task 2 can reuse
+
+| Task 1 component | Interface it offers | Use in Task 2 |
+|---|---|---|
+| Executable processes A and B (Camunda 8) | User tasks with the producer forms (`Form_0vf8bor`, `stock-update-form`); message start `customer-order-confirmed` and daily timer `R/P1D` in B | Product listing and stock rules stay in Camunda, so the product can start these processes or publish messages instead of rebuilding the rules |
+| Shared product store `workers/functionality_b/inventory_db.py` (SQLite) | `products` table (product details, `status`, `quantity`, `availableFrom`, `availableUntil`, `available`) and `notifications` table; functions `create_product`, `get_product`, `set_status`, `save_stock`, `reduce_stock`, `find_out_of_season`, `add_notification` | Catalogue data for browsing: category, price, farm origin, harvest date, allergens, organic status and seasonal availability are already stored for each product |
+| Integration service `integration/integration_service.py` | `validate_product`, `update_stock`, `process_order` (reject missing or unpublished products, and orders larger than the stock) | Makes sure an order or a stock change only touches published products with enough stock |
+| Job workers A and B | Worker A: Camunda REST API v2 (job activation, completion, failure, message publication); Worker B: pyzeebe (gRPC) | The service logic sits outside the process models, so the product can reuse the same functions |
+| Simulated certification service | Messages `BRFNGroup32CertificationVerificationRequested` and `BRFNGroup32CertificationResultReceived`, correlated on `verificationRequestId` | A real control-body check can replace the simulation by publishing the same result message, without changing process A |
+
+### 5.2 Where the other use cases connect
+
+| Use case | Connection point in Task 1 | i* elements (section 3) |
+|---|---|---|
+| Use Case 2, checkout and payment: the system checks that products are still available, and after a successful payment "the appropriate inventory quantities are updated" | Stock check: `quantity` and `available` in `products`, and `process_order`. Stock update: message `customer-order-confirmed` → *Reduce stock quantity* (R10), tested in TC-INT01 | Check stock availability, Process multi-vendor orders, Calculate 5% commission |
+| Use Case 3, food-quality incidents: a product may be "temporarily suspended from further sale", and records must link customers, products and producers | Product `status` and `available` columns; `notifications` table; allergen and best-before checks in A (R12) | Suspend affected product, Traceable order records, Customer-order-product records |
+
+### 5.3 Changes needed before reuse
+
+1. **Producer link.** Neither the `products` table nor the A form has a producer identifier, so a listing is not linked to the producer who created it. Use Case 2 has to identify "the producers involved" in an order, and Use Case 3 needs records that link customers, products and producers, so a producer ID should be added to the form, the process variables and the table.
+2. **Categories.** The A form offers vegetables, fruits, dairy, meat, bakery and other. The case study asks for browsing by vegetables, dairy products, bakery goods, preserves and seasonal specialities. The two lists should be aligned before customers browse by category.
+3. **Shared storage.** `products.db` is a local SQLite file, shared only when both workers run on the same computer (Worker B README). Several Task 2 services would need one shared database.
+4. **One Camunda client setup.** Worker A and Worker B use different client libraries and different `.env` keys (Worker A: `CAMUNDA_OAUTH_URL`, `CAMUNDA_TOKEN_AUDIENCE`, `ZEEBE_REST_ADDRESS`; Worker B: `CAMUNDA_CLUSTER_ID`, `CAMUNDA_CLUSTER_REGION`; both also use a client ID and secret). One shared configuration would make the services easier to deploy together.
+5. **Open points from section 4.** Points 1, 3, 4 and 6 (notify job type, concurrent orders, product ID on the final B process, default flows) and the date rule (A accepts a start date equal to the end date, B needs the end date after the start date, which the integration README also notes) should be closed first, because Task 2 will send real orders and stock changes through these paths.
+
 ---
 
 AI use: AI helped draft this; I checked it.
