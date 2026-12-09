@@ -46,4 +46,4 @@ These three are outside our two functionalities, so they do not appear in the op
 
 ---
 
-AI use: AI helped me draft the first version of this update. I then checked it against the Sprint 1 analysis, the meeting notes and the i* models.
+AI use: AI helped draft this; I checked it.
