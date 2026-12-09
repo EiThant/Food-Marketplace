@@ -16,7 +16,7 @@ This document continues Ei's Sprint 2 review, [Sprint 2 Model Traceability](../S
 - Integration service and tests: `integration/` (Ei)
 - Test cases: `test-cases.md` (Bertun)
 
-> **Status:** element names, IDs, job types and workers are taken from the repo as of 6 Dec 2026. Test IDs refer to Bertun's [`test-cases.md`](../test-cases.md) (14 cases, none marked as run yet).
+> **Status:** element names, IDs, job types and workers are taken from the repo as of 9 Dec 2026. Test IDs refer to Bertun's [`test-cases.md`](../test-cases.md) (14 cases, none marked as run yet).
 
 ---
 
@@ -55,10 +55,10 @@ The i* models describe the whole marketplace (Use Cases 1–3). These elements g
 | Manage food-safety incidents and its sub-tasks; Notification Service, Administrator and BRFN dependencies | Use Case 3. Not implemented. |
 | Respond to quality incidents, Fulfil producer orders (Producer) | Use Cases 2–3. Not implemented. |
 
-## 4. Open implementation points (as of 6 Dec 2026)
+## 4. Open implementation points (as of 9 Dec 2026)
 
 1. **Notify job type in Functionality B.** Worker B listens for `notify-producer-b`, but `inventory-seasonal-availability-final.bpmn` in the repo still uses `notify-producer`. The Worker B README says the process was tested with `notify-producer-b`, so the BPMN file in the repo should be updated to match.
-2. **Duplicate files.** The two copies of each A form (`forms/` and `Product Listing Operational BPMN/Camunda_Forms/`) are now identical but still kept twice. Older process files also sit next to the current ones: `Product_Listing_Operatiojnal.bpmn` (the Sprint 2 version of A) and `inventory-seasonal-availability.bpmn`. Keeping one copy of each avoids deploying the wrong one.
+2. **Duplicate files.** The two copies of each A form (`forms/` and `Product Listing Operational BPMN/Camunda_Forms/`) are now identical but still kept twice. Older process files also sit next to the current ones: `inventory-seasonal-availability.bpmn` (an earlier version of B) and `New BPMN diagram (1).bpmn` (an earlier version of the strategic BPMN, without the *Certification Valid?* gateway). Keeping one copy of each avoids deploying the wrong one.
 3. **Concurrent orders.** `reduce_stock` in `inventory_db.py` never lets stock go below 0, but it reads the quantity before it opens its write transaction, so two orders at the same moment could both take the last item. The integration README lists concurrent stock updates as further work.
 4. **Product ID across A and B.** Worker A creates `productId` as `P-<process instance key>`, and Worker B falls back to `demo-product` when no `productId` is passed in. The local test `integration/test_workers.py` passes the same ID through both workers, but passing it between the two live Camunda processes still needs to be checked, as the integration README says.
 5. **Test results.** `test-cases.md` lists 14 cases, none marked as run yet.
@@ -69,6 +69,7 @@ The i* models describe the whole marketplace (Use Cases 1–3). These elements g
 - **Certification message:** it now correlates on `verificationRequestId`, which Worker A creates together with `productId` in *Request certification verification*.
 - **Variable names:** Worker A maps A's `availabilityStart`, `availabilityEnd` and `organicClaimed` to the shared database columns `availableFrom`, `availableUntil` and `isOrganic`.
 - **Job workers:** Worker A and Worker B are in the repo.
+- **Old A process file:** the Sprint 2 version of A (`Product_Listing_Operatiojnal.bpmn`) was removed on 7 Dec 2026 (commit `87a79db`).
 - **Credentials:** `.env` and `products.db` are git-ignored, and only `.env.example` with placeholder credentials is committed.
 
 ---
