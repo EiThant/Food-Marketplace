@@ -123,4 +123,4 @@ Regulation (EU) No 1169/2011 of the European Parliament and of the Council of 25
 
 ---
 
-AI use: Claude helped me find sources and draft the first version of this evaluation. I then checked it against the sources, our process models and the i* models.
+AI use: AI helped me find sources and draft the first version of this evaluation. I then checked it against the sources, our process models and the i* models.
