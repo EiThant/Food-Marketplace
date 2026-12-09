@@ -27,4 +27,5 @@ The traceability review connects nine requirements across the five models and ex
 
 **Traceability document:** [Sprint 2 Model Traceability – Ei](Sprint2_Model_Traceability_Ei.docx)
 
-**Strategic BPMN:** [Strategic BPMN – Ei](New%20BPMN%20diagram%20%283%29.bpmn)
+**Strategic BPMN (Final Version):** [Updated Strategic BPMN – Ei](Strategic_BPMN_Updated.bpmn)
+
